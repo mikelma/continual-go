@@ -373,11 +373,10 @@ class ContinualGo(PyTreeNode):
         )
 
         skill_level, new_skill_sched = state.skill_sched.get()
-        legal_actions = self.legal_actions(state).reshape(-1)
         action = self.skill_control.get_action(
             key=key_ctrl,
             policy_output=policy_output,
-            legal_actions=legal_actions,
+            legal_actions=legal_actions.reshape(-1),
             skill_level=skill_level,
         )
 
