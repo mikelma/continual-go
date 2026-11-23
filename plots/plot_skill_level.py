@@ -95,6 +95,7 @@ def many(
     df = pd.read_csv(data)
 
     # df = df[(df["skill_level"] <= 1) & (df["dyn temp min"] <= 0.0)]
+    # df = df[(df["skill_level"] <= 0.75)]
 
     if len(select) > 0:
         df = df[df["sampling_method"].isin(select)]
@@ -145,6 +146,7 @@ def many(
     ax.set_xlabel("Skill level")
     ax.tick_params(axis="x", labelrotation=45)
     ax.set_ylabel("Opponent's return")
+    plt.axhline(y=0, color="tab:gray", linestyle="dashed")
     # rstr = "Pearson's r:\n" + "\n".join(
     #     [f"{m}: " + "{:.2f}".format(r) for m, r in zip(methods, corrs)]
     # )
