@@ -273,10 +273,14 @@ class ContinualGo(PyTreeNode):
         skill_control: SkillControl = TemperatureSkillControl(),
         opponent_cache_dir: str = "/tmp",
         model_sha: Optional[str] = None,
+        opponent_config: dict = dict(),
     ):
         ckpt_data = load_checkpoint(
             opponent_path, cache_dir=opponent_cache_dir, model_sha=model_sha
         )
+
+        ckpt_data["config"] = ckpt_data["config"].model_copy(update=opponent_config)
+
         return cls(
             size=size,
             k=k,

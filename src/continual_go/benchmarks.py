@@ -21,6 +21,7 @@ BENCHMARKS = {
             ys=jnp.array([0, 0, 0.2, 1, 0.2, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
+        opponent_config=dict(num_simulations=8),
     ),
     # similar to 9x9-k16-A1M but scaled to 1M timesteps
     "9x9-k16-A1M": dict(
@@ -34,6 +35,7 @@ BENCHMARKS = {
             ys=jnp.array([0, 0, 1, 1, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
+        opponent_config=dict(num_simulations=8),
     ),
     # y=1 until x=2.5e5, then y=0 for the rest of the steps
     "9x9-k16-B": dict(
@@ -47,6 +49,7 @@ BENCHMARKS = {
             ys=jnp.array([1, 1, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
+        opponent_config=dict(num_simulations=8),
     ),
     # similar to 9x9-k16-B but scaled to 1M timesteps
     "9x9-k16-B1M": dict(
@@ -60,6 +63,7 @@ BENCHMARKS = {
             ys=jnp.array([1, 1, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
+        opponent_config=dict(num_simulations=8),
     ),
     # increasing skill level in oscillations that go up to y=0.26
     "9x9-k16-C": dict(
@@ -74,6 +78,7 @@ BENCHMARKS = {
             mul_amp=0.0000005,
         ),
         skill_control_class=TemperatureSkillControl,
+        opponent_config=dict(num_simulations=8),
     ),
 }
 
@@ -88,6 +93,7 @@ def get_benchmark(name: str, **kwargs):
         model_sha=cfg["model_sha"],
         skill_sched=cfg["skill_sched_class"](**cfg["skill_sched_kwargs"]),
         skill_control=cfg["skill_control_class"](),
+        opponent_config=cfg["opponent_config"],
     )
 
     game = ContinualGo.create(**dict(bench_args, **kwargs))
