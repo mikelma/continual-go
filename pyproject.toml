@@ -10,6 +10,7 @@ dependencies = [
     "interpax>=0.3.15",
     "jax>=0.9.2",
     "jaxtyping>=0.3.9",
+    "jmp",
     "matplotlib>=3.10.8",
     "mctx>=0.0.6",
     "numpy>=2.4.3",
@@ -22,6 +23,9 @@ members = [
     ".",
     "plots",
 ]
+
+[tool.uv.sources]
+jmp = { git = "https://github.com/deepmind/jmp" }
 
 [tool.ruff.lint]
 ignore = ["F722"]

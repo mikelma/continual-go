@@ -10,6 +10,7 @@ import mctx
 import subprocess
 import os
 import hashlib
+import jmp
 
 from .alpha_zero.config import Config
 from .alpha_zero.network import AZNet
@@ -22,6 +23,13 @@ import __main__
 __main__.Config = Config
 
 IntLike: TypeAlias = Integer[ScalarLike, ""]
+
+
+_AZ_BF16_POLICY = jmp.Policy(
+    param_dtype=jnp.float32,
+    compute_dtype=jnp.bfloat16,
+    output_dtype=jnp.float32,
+)
 
 
 @struct.dataclass
@@ -222,14 +230,19 @@ def load_checkpoint(
 
 
 def forward_fn(x, num_actions, cfg):
-    net = AZNet(
-        num_actions=num_actions,
-        num_channels=cfg.num_channels,
-        num_blocks=cfg.num_layers,
-        resnet_v2=cfg.resnet_v2,
+    with hk.mixed_precision.push_policy(AZNet, _AZ_BF16_POLICY):
+        net = AZNet(
+            num_actions=num_actions,
+            num_channels=cfg.num_channels,
+            num_blocks=cfg.num_layers,
+            resnet_v2=cfg.resnet_v2,
+        )
+        policy_out, value_out = net(x, is_training=False, test_local_stats=False)
+
+    return (
+        policy_out.astype(jnp.float32),
+        value_out.astype(jnp.float32),
     )
-    policy_out, value_out = net(x, is_training=False, test_local_stats=False)
-    return policy_out, value_out
 
 
 forward = hk.without_apply_rng(hk.transform_with_state(forward_fn))

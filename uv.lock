@@ -200,6 +200,7 @@ dependencies = [
     { name = "interpax" },
     { name = "jax" },
     { name = "jaxtyping" },
+    { name = "jmp" },
     { name = "matplotlib" },
     { name = "mctx" },
     { name = "numpy" },
@@ -213,6 +214,7 @@ requires-dist = [
     { name = "interpax", specifier = ">=0.3.15" },
     { name = "jax", specifier = ">=0.9.2" },
     { name = "jaxtyping", specifier = ">=0.3.9" },
+    { name = "jmp", git = "https://github.com/deepmind/jmp" },
     { name = "matplotlib", specifier = ">=3.10.8" },
     { name = "mctx", specifier = ">=0.0.6" },
     { name = "numpy", specifier = ">=2.4.3" },
@@ -555,14 +557,10 @@ wheels = [
 
 [[package]]
 name = "jmp"
-version = "0.0.4"
-source = { registry = "https://pypi.org/simple" }
+version = "0.0.5.dev0"
+source = { git = "https://github.com/deepmind/jmp#df92d9ed2281dd9cef6ad1dbe90fa981aeb4ee83" }
 dependencies = [
     { name = "numpy" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/b0/e90fbbffef4b345329c878a69f0336d3edc5a1f9fcba193931aca2132d62/jmp-0.0.4.tar.gz", hash = "sha256:5dfeb0fd7c7a9f72a70fff0aab9d0cbfae32a809c02f4037ff3485ceb33e1730", size = 18582, upload-time = "2023-01-30T12:47:13.634Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/27/e5/cce82de2831e5aff9332d8d624bb57188f1b2af6ccf6979caf898a8a4348/jmp-0.0.4-py3-none-any.whl", hash = "sha256:6aa7adbddf2bd574b28c7faf6e81a735eb11f53386447896909c6968dc36807d", size = 18274, upload-time = "2023-01-30T12:47:11.931Z" },
 ]
 
 [[package]]
