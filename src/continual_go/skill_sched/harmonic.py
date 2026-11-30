@@ -22,7 +22,7 @@ class HarmonicSkillScheduler(SkillScheduler):
 
         value = signal / self.periods.shape[0]
 
-        amp = jnp.clip(self.step * self.mul_amp, 0, 1)
+        amp = jnp.clip((self.step + 1) * self.mul_amp, 0, 1)
 
         value = jnp.clip(amp * (value + 1) / 2, 0, 1)
 
