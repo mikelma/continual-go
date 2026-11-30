@@ -92,6 +92,22 @@ BENCHMARKS = {
         skill_control_kwargs=model_9c5a0_knots,
         opponent_config=dict(num_simulations=8),
     ),
+    # "predictable" periodic skill level with two frequencies (small init ramp)
+    "9x9-k16-D2M": dict(
+        size=9,
+        k=16,
+        opponent_path="https://zenodo.org/records/23078271/files/az_9x9_k16_1.ckpt",
+        model_sha="9c5a0bd78505f9f2b7e7de23807e77ca4ffa269170efe57bb1ea846c9522b855",
+        skill_sched_class=HarmonicSkillScheduler,
+        skill_sched_kwargs=dict(
+            periods=jnp.array([100000, 250000]),
+            amps=jnp.array([1.0, 1.0]),
+            mul_amp=2e-06,
+        ),
+        skill_control_class=TemperatureSkillControl,
+        skill_control_kwargs=model_9c5a0_knots,
+        opponent_config=dict(num_simulations=8),
+    ),
 }
 
 
