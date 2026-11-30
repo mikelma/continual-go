@@ -5,7 +5,21 @@ import jax.numpy as jnp
 from . import SkillControl
 
 
+def skill_to_temp(
+    skill: jax.Array, temp_knots: jax.Array, perf_norm_knots: jax.Array
+) -> jax.Array:
+    """Translation between (linear) skill level and the AZ sampling temperature.
+
+    IMPORTANT: Both inputs `temp_knots` and `perf_norm_knots` have to be monotically decreasing.
+    """
+    # clipping just in case
+    return jnp.interp(jnp.clip(skill, 0, 1), perf_norm_knots, temp_knots)
+
+
 class TemperatureSkillControl(SkillControl):
+    temp_knots: jax.Array
+    perf_knots: jax.Array
+
     def get_action(
         self,
         key: PRNGKeyArray,

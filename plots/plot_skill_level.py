@@ -1,3 +1,13 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#     "scikit-learn",
+#     "pandas",
+#     "matplotlib",
+#     "seaborn",
+#     "tyro",
+# ]
+# ///
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -5,6 +15,8 @@ from matplotlib.gridspec import GridSpec
 from tyro.extras import SubcommandApp
 import scipy as sp
 from typing import Literal
+import numpy as np
+from sklearn.isotonic import IsotonicRegression
 
 
 app = SubcommandApp()
@@ -125,8 +137,9 @@ def many(
             data=df,
             x="skill_level",
             y="return_A",
-            hue="dyn temp min",
+            # hue="dyn temp min",
             # hue="sampling_method",
+            hue="model_B",
             palette=sns.color_palette("tab10"),
         )
         # sns.boxplot(data=df, x="skill_level", y="return_A", hue="sampling_method")
@@ -137,7 +150,8 @@ def many(
             y="return_A",
             errorbar="sd",
             # hue="sampling_method",
-            hue="k",
+            hue="sims_B",
+            # hue="k",
         )
 
     ax = plt.gca()
@@ -185,6 +199,50 @@ def checkpoints(
     ax.tick_params(axis="x", labelrotation=45)
     ax.set_ylabel("Opponent's return (model A)")
 
+    plt.show()
+
+
+@app.command
+def fit_curve(
+    data: str = "./data_skill_level.csv",
+    font_size: int = 15,
+):
+    df = pd.read_csv(data)
+    df = df.loc[df["sims_B"] == 8].copy()
+    df["return_A"] -= df["return_B"]
+
+    # Get median return at each skill level
+    medians = df.groupby("skill_level")["return_A"].median().sort_index()
+
+    x = medians.index.to_numpy(dtype=float)
+    y = medians.to_numpy(dtype=float)
+
+    # Fit a monotonic decreasing curve
+    y_fit = IsotonicRegression(increasing=False).fit_transform(x, y)
+
+    print("skill_knots =", x.tolist())
+    print("return_knots =", y_fit.tolist())
+
+    plt.rcParams.update({"font.size": font_size})
+
+    sns.boxplot(
+        data=df,
+        x="skill_level",
+        y="return_A",
+        order=medians.index,  # hue="sims_B"
+    )
+
+    ax = plt.gca()
+    ax.plot(np.arange(len(x)), y_fit, color="red", marker="o")
+
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.set_xlabel("Skill level")
+    ax.tick_params(axis="x", labelrotation=45)
+    ax.set_ylabel("Opponent's return")
+    ax.axhline(y=0, color="tab:gray", linestyle="dashed")
+
+    plt.tight_layout()
     plt.show()
 
 

@@ -270,7 +270,7 @@ class ContinualGo(PyTreeNode):
         k: int,
         opponent_path: str,
         skill_sched: SkillScheduler,
-        skill_control: SkillControl = TemperatureSkillControl(),
+        skill_control: SkillControl,
         opponent_cache_dir: str = "/tmp",
         model_sha: Optional[str] = None,
         opponent_config: dict = dict(),

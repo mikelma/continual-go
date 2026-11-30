@@ -2,10 +2,17 @@ from .game import ContinualGo
 from .skill_sched.harmonic import HarmonicSkillScheduler
 from .skill_sched.interp import InterpolatedSkillScheduler
 from .skill_control.temperature import TemperatureSkillControl
-
-from jaxtyping import PRNGKeyArray
-import jax
 import jax.numpy as jnp
+
+
+# NOTE these are the data points used to interpolate between linear skill level and sampling temperature. These are unique for each model.
+#
+# fmt: off
+model_9c5a0_knots = dict(
+    temp_knots=jnp.asarray([0.0333, 0.0666, 0.1, 0.1333, 0.1666, 0.2, 0.2333, 0.2666, 0.3, 0.3333, 0.3666, 0.4, 0.4333, 0.4666, 0.5, 0.5333, 0.5666, 0.6, 0.6333, 0.6666, 0.7, 0.7333, 0.7666, 0.8, 0.8333, 0.8666, 0.9, 0.9333, 0.9666, 1.0])[::-1],
+    perf_knots = jnp.asarray([93.5, 87.5, 84.0, 79.5, 72.5, 66.5, 57.0, 50.0, 40.0, 32.5, 28.0, 21.0, 18.0, 15.5, 13.0, 10.0, 8.0, 6.25, 6.25, 5.0, 4.75, 4.75, 4.75, 4.75, 3.9, 3.9, 3.9, 3.9, 3.9, 2.0])[::-1],
+)
+# fmt: on
 
 
 BENCHMARKS = {
@@ -21,6 +28,7 @@ BENCHMARKS = {
             ys=jnp.array([0, 0, 0.2, 1, 0.2, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
+        skill_control_kwargs=model_9c5a0_knots,
         opponent_config=dict(num_simulations=8),
     ),
     # similar to 9x9-k16-A1M but scaled to 1M timesteps
@@ -35,6 +43,7 @@ BENCHMARKS = {
             ys=jnp.array([0, 0, 1, 1, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
+        skill_control_kwargs=model_9c5a0_knots,
         opponent_config=dict(num_simulations=8),
     ),
     # y=1 until x=2.5e5, then y=0 for the rest of the steps
@@ -49,6 +58,7 @@ BENCHMARKS = {
             ys=jnp.array([1, 1, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
+        skill_control_kwargs=model_9c5a0_knots,
         opponent_config=dict(num_simulations=8),
     ),
     # similar to 9x9-k16-B but scaled to 1M timesteps
@@ -63,6 +73,7 @@ BENCHMARKS = {
             ys=jnp.array([1, 1, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
+        skill_control_kwargs=model_9c5a0_knots,
         opponent_config=dict(num_simulations=8),
     ),
     # increasing skill level in oscillations that go up to y=0.26
@@ -78,6 +89,7 @@ BENCHMARKS = {
             mul_amp=0.0000005,
         ),
         skill_control_class=TemperatureSkillControl,
+        skill_control_kwargs=model_9c5a0_knots,
         opponent_config=dict(num_simulations=8),
     ),
 }
@@ -91,8 +103,8 @@ def get_benchmark(name: str, **kwargs):
         k=cfg["k"],
         opponent_path=cfg["opponent_path"],
         model_sha=cfg["model_sha"],
-        skill_sched=cfg["skill_sched_class"](**cfg["skill_sched_kwargs"]),
-        skill_control=cfg["skill_control_class"](),
+        skill_sched=cfg["skill_sched_class"](**cfg["skill_sched_kwargs"]),  # ty: ignore
+        skill_control=cfg["skill_control_class"](**cfg["skill_control_kwargs"]),  # ty: ignore
         opponent_config=cfg["opponent_config"],
     )
 
