@@ -32,9 +32,11 @@ def act_randomly(key, mask):
 
 key = jax.random.key(42)
 
-env = get_benchmark("9x9-k16-1")
+env = get_benchmark("9x9-k16-D2M")
 
 state = env.init()  # get the initial state (deterministic)
+
+step_fn = jax.jit(env.step)
 
 while True:  # wow! this is truly continual!
     plt.cla()
@@ -45,7 +47,7 @@ while True:  # wow! this is truly continual!
 
     action = act_randomly(key_act, env.legal_actions(state))
 
-    state, reward = env.step(key_step, state, action)
+    state, reward = step_fn(key_step, state, action)
 
     print(reward)
 ```
