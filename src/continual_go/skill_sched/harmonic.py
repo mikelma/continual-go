@@ -10,13 +10,14 @@ from . import SkillScheduler
 class HarmonicSkillScheduler(SkillScheduler):
     periods: jax.Array
     amps: jax.Array
+    phases: jax.Array
     mul_amp: float = 1
     step: int = 0
 
     def get(self) -> tuple[ScalarLike, Self]:
         omegas = (2 * jnp.pi) / self.periods
 
-        waves = -jnp.cos(omegas * self.step)
+        waves = -jnp.cos(omegas * self.step + self.phases)
         waves *= self.amps
         signal = jnp.sum(waves)
 

@@ -27,6 +27,7 @@ class Harmonic:
     periods: tuple[float, ...] = (10.0, 50.0, 200.0)
     amps: tuple[float, ...] = (1.0,)
     mul_amp: float = 1
+    phases: tuple[float, ...] = (0.0,)
 
 
 @dataclasses.dataclass
