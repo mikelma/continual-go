@@ -106,7 +106,7 @@ BENCHMARKS = {
         skill_sched_class=HarmonicSkillScheduler,
         skill_sched_kwargs=dict(
             periods=jnp.array([100000, 250000]),
-            amps=jnp.array([1.0, 1.0]),
+            amps=jnp.array([1.08, 1.08]),
             mul_amp=2e-06,
             phases=jnp.asarray(0.0),
         ),
