@@ -14,13 +14,13 @@ model_9c5a0_knots = dict(
 )
 model_e0038_knots = dict(
     temp_knots=jnp.asarray([0.0333, 0.0666, 0.1, 0.1333, 0.1666, 0.2, 0.2333, 0.2666, 0.3, 0.3333, 0.3666, 0.4, 0.4333, 0.4666, 0.5, 0.5333, 0.5666, 0.6, 0.6333, 0.6666, 0.7, 0.7333, 0.7666, 0.8, 0.8333, 0.8666, 0.9, 0.9333, 0.9666, 1.0])[::-1],
-    perf_knots=jnp.asarray([220.5, 207.0, 203.0, 195.5, 178.5, 168.5, 155.5, 140.5, 131.5, 121.0, 109.5, 99.0, 93.0, 86.0, 73.0, 67.5, 62.0, 54.5, 54.5, 49.0, 44.0, 40.166666666666664, 40.166666666666664, 40.166666666666664, 29.5, 29.5, 28.5, 26.666666666666668, 26.666666666666668, 26.666666666666668])[::-1]
+    perf_knots=jnp.asarray([469.0, 449.0, 432.0, 409.5, 386.5, 342.0, 327.5, 307.0, 268.0, 258.5, 246.5, 212.0, 195.0, 178.5, 162.5, 145.5, 145.5, 126.75, 126.75, 108.25, 108.25, 83.66666666666667, 83.66666666666667, 83.66666666666667, 67.0, 60.0, 58.0, 54.666666666666664, 54.666666666666664, 54.666666666666664])[::-1]
 )
 # fmt: on
 
 
 BENCHMARKS = {
-    # y=0 until x=3e5, then sudden increase to y=1 and y=0 again for 4e5
+    # y=0, then sudden increase to y=1 and y=0 again for the last part
     "9x9-k16-A": dict(
         size=9,
         k=16,
@@ -28,8 +28,8 @@ BENCHMARKS = {
         model_sha="9c5a0bd78505f9f2b7e7de23807e77ca4ffa269170efe57bb1ea846c9522b855",
         skill_sched_class=InterpolatedSkillScheduler,
         skill_sched_kwargs=dict(
-            xs=jnp.array([0, 3e5, 3.1e5, 3.5e5, 3.9e5, 4e5, 5e5]),
-            ys=jnp.array([0, 0, 0.2, 1, 0.2, 0, 0]),
+            xs=jnp.array([0, 2.5e5, 2.51e5, 3.99e5, 4e5, 5e5]),
+            ys=jnp.array([0, 0, 1, 1, 0, 0]),
         ),
         skill_control_class=TemperatureSkillControl,
         skill_control_kwargs=model_9c5a0_knots,
