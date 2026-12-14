@@ -10,6 +10,7 @@ import jax.numpy as jnp
 from src.continual_go.skill_sched.linear import LinearSkillScheduler
 from src.continual_go.skill_sched.harmonic import HarmonicSkillScheduler
 from src.continual_go.skill_sched.interp import InterpolatedSkillScheduler
+from src.continual_go.benchmarks import get_benchmark
 import tyro
 import matplotlib.pyplot as plt
 
@@ -44,10 +45,16 @@ class Interp:
 
 
 @dataclasses.dataclass
+class Benchmark:
+    name: str
+
+
+@dataclasses.dataclass
 class Args:
-    method: Linear | Harmonic | Interp
+    method: Linear | Harmonic | Interp | Benchmark
     steps: int = 1_000_000
     seed: int = 42
+    font_size: int = 22
 
 
 if __name__ == "__main__":
@@ -58,19 +65,17 @@ if __name__ == "__main__":
         (Linear, LinearSkillScheduler),
         (Harmonic, HarmonicSkillScheduler),
         (Interp, InterpolatedSkillScheduler),
+        (Benchmark, None),
     ]
     scheduler = None
     for cls_arg, cls_sched in clss:
-        if isinstance(args.method, cls_arg):
+        if isinstance(args.method, cls_arg) and cls_sched is not None:
             cfg = dataclasses.asdict(args.method)
 
             for k, v in cfg.items():
                 print(k, v)
                 if isinstance(v, tuple):
                     cfg[k] = jnp.array(v)
-
-            # if "periods" in cfg:
-            #     cfg["periods"] = jnp.array(cfg["periods"])
 
             if "key" in cls_sched.__init__.__code__.co_varnames:
                 cfg = dict(
@@ -82,6 +87,11 @@ if __name__ == "__main__":
             scheduler = cls_sched(**cfg)
             break
 
+        if isinstance(args.method, cls_arg) and cls_sched is None:
+            env = get_benchmark(name=args.method.name)
+            scheduler = env.init().skill_sched
+            break
+
     def _body(sched, _val):
         value, new_sched = sched.get()
         return new_sched, value
@@ -89,7 +99,18 @@ if __name__ == "__main__":
     iters = jax.numpy.arange(args.steps)
     _carry, values = jax.lax.scan(_body, scheduler, iters)
 
+    plt.rcParams.update(
+        {
+            "text.usetex": True,
+            "font.family": "TeX Gyre Termes",
+            "font.sans-serif": "TeX Gyre Termes",
+            "font.size": args.font_size,
+        }
+    )
     plt.plot(values)
     plt.xlabel("Steps")
-    plt.ylabel("Skill value")
+    plt.ylabel("Skill")
+    plt.gca().spines[["right", "top"]].set_visible(False)
+    plt.grid()
+    plt.tight_layout()
     plt.show()
