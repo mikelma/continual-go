@@ -13,6 +13,10 @@ from src.continual_go.skill_sched.interp import InterpolatedSkillScheduler
 from src.continual_go.benchmarks import get_benchmark
 import tyro
 import matplotlib.pyplot as plt
+from typing import Optional
+from pathlib import Path
+
+from plots.style import apply_style
 
 import dataclasses
 
@@ -55,6 +59,7 @@ class Args:
     steps: int = 1_000_000
     seed: int = 42
     font_size: int = 22
+    save: Optional[Path] = None
 
 
 if __name__ == "__main__":
@@ -99,18 +104,24 @@ if __name__ == "__main__":
     iters = jax.numpy.arange(args.steps)
     _carry, values = jax.lax.scan(_body, scheduler, iters)
 
+    apply_style()
+
     plt.rcParams.update(
         {
-            "text.usetex": True,
-            "font.family": "TeX Gyre Termes",
-            "font.sans-serif": "TeX Gyre Termes",
+            # "text.usetex": True,
+            # "font.family": "TeX Gyre Termes",
+            # "font.sans-serif": "TeX Gyre Termes",
             "font.size": args.font_size,
         }
     )
     plt.plot(values)
-    plt.xlabel("Steps")
-    plt.ylabel("Skill")
-    plt.gca().spines[["right", "top"]].set_visible(False)
+    plt.xlabel("Steps", fontsize=args.font_size)
+    plt.ylabel("Skill level", fontsize=args.font_size)
+    # plt.gca().spines[["right", "top"]].set_visible(False)
     plt.grid()
     plt.tight_layout()
+
+    if args.save is not None:
+        plt.savefig(args.save)
+
     plt.show()
