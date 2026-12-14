@@ -11,12 +11,17 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
-from matplotlib.gridspec import GridSpec
 from tyro.extras import SubcommandApp
-from typing import Literal
+from typing import Literal, Optional
 import numpy as np
 from sklearn.isotonic import IsotonicRegression
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from plots.style import apply_style
 
 app = SubcommandApp()
 
@@ -69,9 +74,14 @@ def many(
 def fit_curve(
     data: str = "./data_skill_level.csv",
     font_size: int = 15,
+    save: Optional[Path] = None,
 ):
     df = pd.read_csv(data)
+
+    print("sims_B:", df["sims_B"].unique())
     df = df.loc[df["sims_B"] == 8].copy()
+    df.to_csv("data_n9_k16_9c5a0.csv")
+
     df["return_A"] -= df["return_B"]
 
     # Get median return at each skill level
@@ -86,26 +96,35 @@ def fit_curve(
     print("skill_knots =", x.tolist())
     print("return_knots =", y_fit.tolist())
 
+    apply_style()
+
     plt.rcParams.update({"font.size": font_size})
+
+    _fig = plt.figure(figsize=(8, 6))
+    ax = plt.gca()
 
     sns.boxplot(
         data=df,
         x="skill_level",
         y="return_A",
         order=medians.index,  # hue="sims_B"
+        ax=ax,
     )
 
-    ax = plt.gca()
     ax.plot(np.arange(len(x)), y_fit, color="red", marker="o")
 
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.set_xlabel("Skill level")
-    ax.tick_params(axis="x", labelrotation=45)
-    ax.set_ylabel("Opponent's return")
+    # ax.spines["top"].set_visible(False)
+    # ax.spines["right"].set_visible(False)
+    ax.set_xlabel("Sampling temperature", fontsize=font_size)
+    ax.tick_params(axis="x", labelrotation=90)
+    ax.set_ylabel("Opponent's return", fontsize=font_size)
     ax.axhline(y=0, color="tab:gray", linestyle="dashed")
 
     plt.tight_layout()
+
+    if save is not None:
+        plt.savefig(save)
+
     plt.show()
 
 

@@ -15,6 +15,9 @@ wandb/
 .DS_Store
 .vscode/
 checkpoints/
+plots/data
+plots/fonts
+old/
 
 *.csv
 *.ckpt
