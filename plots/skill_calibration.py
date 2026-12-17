@@ -79,8 +79,8 @@ def fit_curve(
     df = pd.read_csv(data)
 
     print("sims_B:", df["sims_B"].unique())
-    df = df.loc[df["sims_B"] == 8].copy()
-    df.to_csv("data_n9_k16_9c5a0.csv")
+    # df = df.loc[df["sims_B"] == 8].copy()
+    # df.to_csv("data_n9_k16_9c5a0.csv")
 
     df["return_A"] -= df["return_B"]
 
