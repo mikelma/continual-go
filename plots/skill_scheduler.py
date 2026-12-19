@@ -10,6 +10,7 @@ import jax.numpy as jnp
 from src.continual_go.skill_sched.linear import LinearSkillScheduler
 from src.continual_go.skill_sched.harmonic import HarmonicSkillScheduler
 from src.continual_go.skill_sched.interp import InterpolatedSkillScheduler
+from src.continual_go.skill_sched.switching import SwitchingSkillScheduler
 from src.continual_go.benchmarks import get_benchmark
 import tyro
 import matplotlib.pyplot as plt
@@ -49,13 +50,18 @@ class Interp:
 
 
 @dataclasses.dataclass
+class Switching:
+    freq: int = 200_000
+
+
+@dataclasses.dataclass
 class Benchmark:
     name: str
 
 
 @dataclasses.dataclass
 class Args:
-    method: Linear | Harmonic | Interp | Benchmark
+    method: Linear | Harmonic | Interp | Benchmark | Switching
     steps: int = 1_000_000
     seed: int = 42
     font_size: int = 22
@@ -70,6 +76,7 @@ if __name__ == "__main__":
         (Linear, LinearSkillScheduler),
         (Harmonic, HarmonicSkillScheduler),
         (Interp, InterpolatedSkillScheduler),
+        (Switching, SwitchingSkillScheduler),
         (Benchmark, None),
     ]
     scheduler = None

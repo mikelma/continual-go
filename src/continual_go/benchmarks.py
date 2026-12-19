@@ -1,6 +1,7 @@
 from .game import ContinualGo
 from .skill_sched.harmonic import HarmonicSkillScheduler
 from .skill_sched.interp import InterpolatedSkillScheduler
+from .skill_sched.switching import SwitchingSkillScheduler
 from .skill_control.temperature import TemperatureSkillControl
 import jax.numpy as jnp
 
@@ -63,6 +64,19 @@ BENCHMARKS = {
             amps=jnp.array([1.08, 1.08]),
             mul_amp=2e-06,
             phases=jnp.asarray(0.0),
+        ),
+        skill_control_class=TemperatureSkillControl,
+        skill_control_kwargs=model_9c5a0_knots,
+        opponent_config=dict(num_simulations=8),
+    ),
+    "9x9-k16-S5M": dict(
+        size=9,
+        k=16,
+        opponent_path="https://huggingface.co/mikelma/continual-go/resolve/main/az_9x9_k16_1.ckpt",
+        model_sha="9c5a0bd78505f9f2b7e7de23807e77ca4ffa269170efe57bb1ea846c9522b855",
+        skill_sched_class=SwitchingSkillScheduler,
+        skill_sched_kwargs=dict(
+            freq=200_000,
         ),
         skill_control_class=TemperatureSkillControl,
         skill_control_kwargs=model_9c5a0_knots,
